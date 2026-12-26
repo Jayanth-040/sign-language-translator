@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign to Speech Translator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <h1>Sign to speech</h1>
+    <p>Hold a sign steady and it joins your sentence.</p>
+  </header>
+
+  <main>
+    <section class="camera">
+      <img src="/video" alt="Live camera with hand points">
+      <p id="now" aria-live="polite">Show your hand</p>
+    </section>
+
+    <section class="panel">
+      <p id="sentence" class="bubble" aria-live="polite">Your sentence appears here.</p>
+      <div class="buttons">
+        <button id="speak" class="primary">Speak sentence</button>
+        <button id="undo">Undo</button>
+        <button id="clear">Clear</button>
+      </div>
+      <label><input type="checkbox" id="auto" checked> Speak each new sign</label>
+      <h2>Signs you can use</h2>
+      <ul id="signs">
+        <li data-sign="Hello">Hello<span>Open palm</span></li>
+        <li data-sign="Yes">Yes<span>Thumbs up</span></li>
+        <li data-sign="No">No<span>Closed fist</span></li>
+        <li data-sign="Peace">Peace<span>V shape</span></li>
+        <li data-sign="I love you">I love you<span>Thumb, index, little finger</span></li>
+      </ul>
+    </section>
+  </main>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    let words = [], added = null;
+
+    function speak(text) {
+      speechSynthesis.cancel();
+      speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+    }
+
+    async function update() {
+      try {
+        const s = await (await fetch("/state")).json();
+        words = s.sentence;
+        $("sentence").textContent = words.join(" ") || "Your sentence appears here.";
+        $("now").textContent = !s.camera ? "Camera not found. Close other camera apps."
+          : s.sign ? `${s.sign}, ${s.confidence}% sure` : "Show your hand";
+        document.querySelectorAll("#signs li").forEach(li =>
+          li.classList.toggle("active", li.dataset.sign === s.sign));
+        if (added !== null && s.added > added && $("auto").checked && words.length)
+          speak(words[words.length - 1]);
+        added = s.added;
+      } catch {
+        $("now").textContent = "Server stopped. Run web_app.py again.";
+      }
+      setTimeout(update, 200);
+    }
+
+    $("speak").onclick = () => words.length && speak(words.join(" "));
+    $("undo").onclick = () => fetch("/undo", { method: "POST" });
+    $("clear").onclick = () => fetch("/clear", { method: "POST" });
+    update();
+  </script>
+</body>
+</html>

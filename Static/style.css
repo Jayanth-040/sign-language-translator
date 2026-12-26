@@ -1,0 +1,63 @@
+:root {
+  --paper: #eef3f8;
+  --ink: #14213d;
+  --blue: #2747d6;
+  --marigold: #ffb627;
+  --white: #fff;
+}
+* { box-sizing: border-box; margin: 0; }
+body {
+  font-family: "Atkinson Hyperlegible", Arial, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 2rem clamp(1rem, 4vw, 3rem);
+  max-width: 1200px;
+  margin: 0 auto;
+}
+h1 {
+  font-family: "Bricolage Grotesque", Arial, sans-serif;
+  font-size: clamp(2.2rem, 5vw, 3.5rem);
+}
+header { margin-bottom: 1.5rem; }
+main { display: grid; grid-template-columns: 3fr 2fr; gap: 2rem; align-items: start; }
+.camera img { width: 100%; display: block; background: var(--ink); border-radius: 20px 20px 0 0; min-height: 240px; }
+#now { background: var(--ink); color: var(--white); padding: 1rem; font-size: 1.3rem; border-radius: 0 0 20px 20px; }
+.bubble {
+  position: relative;
+  background: var(--blue);
+  color: var(--white);
+  font-size: 2rem;
+  font-weight: 700;
+  padding: 1.5rem;
+  min-height: 8rem;
+  border-radius: 24px;
+  overflow-wrap: anywhere;
+}
+.bubble::after {
+  content: "";
+  position: absolute;
+  left: 2rem;
+  bottom: -18px;
+  border-top: 20px solid var(--blue);
+  border-right: 24px solid transparent;
+}
+.buttons { display: flex; flex-wrap: wrap; gap: .6rem; margin: 2rem 0 1rem; }
+button {
+  font: 700 1rem "Atkinson Hyperlegible", Arial, sans-serif;
+  padding: .8rem 1.2rem;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+button.primary { background: var(--marigold); }
+button:hover { background: var(--ink); color: var(--white); }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+h2 { font-size: 1.1rem; margin: 1.5rem 0 .5rem; }
+ul { list-style: none; padding: 0; }
+li { display: flex; justify-content: space-between; gap: 1rem; padding: .6rem .8rem; border-bottom: 1px solid #c9d4e3; }
+li span { text-align: right; opacity: .75; }
+li.active { background: var(--marigold); font-weight: 700; }
+li.active span { opacity: 1; }
+@media (max-width: 800px) { main { grid-template-columns: 1fr; } }
